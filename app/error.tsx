@@ -1,0 +1,2 @@
+"use client";
+export default function ErrorPage({reset}:{error:Error&{digest?:string};reset:()=>void}){return <main className="page-hero"><div className="shell"><span className="eyebrow">Có lỗi tạm thời</span><h1>Trang chưa thể hiển thị</h1><p className="hero-copy">Dữ liệu của anh không bị thay đổi. Hãy thử tải lại trang.</p><button className="button primary" onClick={reset}>Thử lại</button></div></main>}

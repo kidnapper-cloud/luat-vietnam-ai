@@ -1,0 +1,2 @@
+Workspace: luat-vietnam-ai
+Purpose: Vietnamese current-law research and reading portal with AI-assisted discovery.
