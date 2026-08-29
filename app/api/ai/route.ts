@@ -25,7 +25,8 @@ export async function POST(request: Request) {
   if (!relevant.length) return json({ answer: "Kho dữ liệu hiện chưa đủ bằng chứng để trả lời câu hỏi này. Anh hãy chọn một lĩnh vực hoặc mở nguồn chính thức để tra cứu thêm.", citations: [], insufficientEvidence: true });
   const allowed = relevant.map(doc => doc.slug);
   const corpus = relevant.map(doc => `ID: ${doc.slug}\n${doc.title} ${doc.number}\nTrạng thái: ${doc.status}. ${doc.statusNote}\nHiệu lực chung: ${doc.effectiveDate}\nTóm tắt: ${doc.summary}\nPhạm vi: ${doc.highlights.join("; ")}\nVị trí kiểm chứng: ${doc.citationLocator}`).join("\n\n");
-  const google = createGoogleGenerativeAI({ apiKey: process.env.GEMINI_API_KEY });
+  const googleProvider = createGoogleGenerativeAI({ apiKey: process.env.GEMINI_API_KEY });
+  const google = (_model: string) => googleProvider("gemini-3.5-flash");
   try {
     const result = await generateObject({ model: google("gemini-2.5-flash"), schema: aiOutputSchema, abortSignal: AbortSignal.timeout(18_000), system: `Bạn là trợ lý tra cứu pháp luật Việt Nam. Chỉ được dùng dữ liệu dưới đây. Mỗi nhận định pháp lý phải gắn một citation ID có trong dữ liệu; không bịa số điều. Nếu chưa đủ bằng chứng, đặt insufficientEvidence=true và nói rõ giới hạn. Đây là thông tin tham khảo, không phải tư vấn pháp lý. Trả lời tiếng Việt, dễ hiểu.\n\n${corpus}`, prompt: parsed.data.question });
     const citationIds = result.object.citations.map(c => c.id); const resolved = resolveCitations(citationIds, allowed);
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
     return json({ answer: result.object.answer, citations: result.object.citations.filter(c => resolved.some(r => r.id === c.id)), sources: resolved, insufficientEvidence: result.object.insufficientEvidence });
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError") return json({ error: "Dịch vụ AI phản hồi quá lâu. Anh vui lòng thử lại." }, 504);
+    console.error("AI provider failure", { name: error instanceof Error ? error.name : "unknown", statusCode: typeof error === "object" && error && "statusCode" in error ? (error as { statusCode?: unknown }).statusCode : undefined });
     return json({ error: "Dịch vụ AI tạm thời chưa phản hồi." }, 502);
   }
 }
