@@ -8,3 +8,5 @@ coverage
 *.tsbuildinfo
 .wrangler
 .deploy
+
+.vercel
