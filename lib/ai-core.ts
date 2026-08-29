@@ -7,7 +7,7 @@ export const aiOutputSchema = z.object({
   answer: z.string().min(1),
   citations: z.array(z.object({ id: z.string(), claim: z.string().min(1) })).max(6),
   insufficientEvidence: z.boolean(),
-});
+}).refine(value => value.insufficientEvidence || value.citations.length > 0, { message: "Grounded answers require at least one citation", path: ["citations"] });
 
 export function retrieveDocuments(question: string, contextSlug?: string) {
   const terms = normalizeVietnamese(question).split(/\W+/).filter(x => x.length > 2);
@@ -21,4 +21,9 @@ export function retrieveDocuments(question: string, contextSlug?: string) {
 export function resolveCitations(ids: string[], allowedSlugs: string[]) {
   const allowed = new Set(allowedSlugs);
   return [...new Set(ids)].map(id => documents.find(doc => doc.slug === id && allowed.has(id))).filter((doc): doc is NonNullable<typeof doc> => Boolean(doc)).map(doc => ({ id: doc.slug, title: `${doc.title} ${doc.number}`, url: doc.officialUrl, locator: doc.citationLocator }));
+}
+
+export function citationIdsAreValid(ids: string[], allowedSlugs: string[]) {
+  const allowed = new Set(allowedSlugs); const unique = new Set(ids);
+  return ids.length > 0 && [...unique].every(id => allowed.has(id)) && resolveCitations([...unique], allowedSlugs).length === unique.size;
 }

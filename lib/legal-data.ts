@@ -51,7 +51,7 @@ export const documents: LegalDocument[] = [
     issuedDate: "2017-06-12", effectiveDate: "2018-01-01", issuer: "Quốc hội", status: "effective", verifiedAt: "2026-08-29", statusNote: "Còn hiệu lực theo hồ sơ thuộc tính của CSDL quốc gia về VBPL.",
     summary: "Điều chỉnh các biện pháp quản lý ngoại thương và giải quyết tranh chấp về áp dụng biện pháp quản lý ngoại thương.",
     highlights: ["Hàng hóa cấm, tạm ngừng và có điều kiện", "Giấy phép và hạn ngạch", "Phòng vệ thương mại"],
-    officialUrl: "https://vanban.chinhphu.vn/?docid=190308&pageid=27160", statusUrl: "https://vbpl.vn/TW/Pages/ivbpq-thuoctinh.aspx?ItemID=123028", citationLocator: "Luật 05/2017/QH14, hồ sơ thuộc tính VBPL"
+    officialUrl: "https://vanban.chinhphu.vn/?docid=190308&pageid=27160", statusUrl: "https://vbpl.vn/TW/Pages/vbpq-thuoctinh.aspx?ItemID=123028", citationLocator: "Luật 05/2017/QH14, hồ sơ thuộc tính VBPL"
   }
 ];
 

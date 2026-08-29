@@ -1,7 +1,7 @@
 import { google } from "@ai-sdk/google";
 import { generateObject } from "ai";
 import { NextResponse } from "next/server";
-import { aiOutputSchema, aiRequestSchema, resolveCitations, retrieveDocuments } from "@/lib/ai-core";
+import { aiOutputSchema, aiRequestSchema, citationIdsAreValid, resolveCitations, retrieveDocuments } from "@/lib/ai-core";
 
 const localBuckets = new Map<string, { count: number; reset: number }>();
 async function rateLimit(ip: string) {
@@ -27,8 +27,9 @@ export async function POST(request: Request) {
   const corpus = relevant.map(doc => `ID: ${doc.slug}\n${doc.title} ${doc.number}\nTrạng thái: ${doc.status}. ${doc.statusNote}\nHiệu lực chung: ${doc.effectiveDate}\nTóm tắt: ${doc.summary}\nPhạm vi: ${doc.highlights.join("; ")}\nVị trí kiểm chứng: ${doc.citationLocator}`).join("\n\n");
   try {
     const result = await generateObject({ model: google("gemini-2.5-flash"), schema: aiOutputSchema, abortSignal: AbortSignal.timeout(18_000), system: `Bạn là trợ lý tra cứu pháp luật Việt Nam. Chỉ được dùng dữ liệu dưới đây. Mỗi nhận định pháp lý phải gắn một citation ID có trong dữ liệu; không bịa số điều. Nếu chưa đủ bằng chứng, đặt insufficientEvidence=true và nói rõ giới hạn. Đây là thông tin tham khảo, không phải tư vấn pháp lý. Trả lời tiếng Việt, dễ hiểu.\n\n${corpus}`, prompt: parsed.data.question });
-    const resolved = resolveCitations(result.object.citations.map(c => c.id), allowed);
-    if (!result.object.insufficientEvidence && result.object.citations.length > 0 && resolved.length === 0) return json({ error: "AI không tạo được trích dẫn hợp lệ. Vui lòng thử câu hỏi cụ thể hơn." }, 502);
+    const citationIds = result.object.citations.map(c => c.id); const resolved = resolveCitations(citationIds, allowed);
+    if (!result.object.insufficientEvidence && !citationIdsAreValid(citationIds, allowed)) return json({ error: "AI không tạo được trích dẫn hợp lệ. Vui lòng thử câu hỏi cụ thể hơn." }, 502);
+    if (result.object.insufficientEvidence && citationIds.some(id => !allowed.includes(id))) return json({ error: "AI trả về nguồn ngoài phạm vi cho phép." }, 502);
     return json({ answer: result.object.answer, citations: result.object.citations.filter(c => resolved.some(r => r.id === c.id)), sources: resolved, insufficientEvidence: result.object.insufficientEvidence });
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError") return json({ error: "Dịch vụ AI phản hồi quá lâu. Anh vui lòng thử lại." }, 504);

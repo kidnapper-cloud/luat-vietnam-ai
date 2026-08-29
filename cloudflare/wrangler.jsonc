@@ -3,5 +3,6 @@
   "name": "luat-vietnam-ai-rate-limit",
   "main": "rate-limit-worker.ts",
   "compatibility_date": "2026-08-29",
-  "kv_namespaces": [{ "binding": "RATE_LIMIT", "id": "REPLACE_AFTER_CREATE" }]
+  "durable_objects": { "bindings": [{ "name": "RATE_LIMITER", "class_name": "RateLimiter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimiter"] }]
 }
