@@ -1,0 +1,12 @@
+.update-toolbar select {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #315046;
+  border-radius: 13px;
+  color: #c9d6d0;
+  background: #07110e;
+}
+
+.update-copy small b {
+  color: var(--brand);
+}

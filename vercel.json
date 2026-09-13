@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/tax-updates",
+      "schedule": "15 17 * * *"
+    }
+  ]
+}

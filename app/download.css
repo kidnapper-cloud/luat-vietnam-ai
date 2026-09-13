@@ -1,0 +1,53 @@
+.apk-download {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 230px;
+  padding: 13px 17px;
+  border: 1px solid #fff3;
+  border-radius: 16px;
+  color: #07110e;
+  background: var(--gold);
+  box-shadow: 0 14px 38px #0008;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.apk-download:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 45px #000a;
+}
+
+.apk-download span {
+  display: grid;
+  line-height: 1.25;
+}
+
+.apk-download strong {
+  font-size: 14px;
+}
+
+.apk-download small {
+  margin-top: 3px;
+  font-size: 11px;
+  opacity: .75;
+}
+
+@media (max-width: 580px) {
+  .apk-download {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    justify-content: center;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apk-download {
+    transition: none;
+  }
+}

@@ -25,6 +25,16 @@ export type LegalDocument = {
   highlights: string[];
   officialUrl: string;
   statusUrl?: string;
+  resources?: {
+    title: string;
+    number?: string;
+    kind: "PDF" | "Toàn văn" | "Văn bản liên quan";
+    url: string;
+    note?: string;
+    issuedDate?: string;
+    effectiveDate?: string;
+    status?: "effective" | "future" | "amended" | "expired-draft" | "reference";
+  }[];
   citationLocator: string;
 };
 
